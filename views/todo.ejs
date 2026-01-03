@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Todo App</title>
+</head>
+<body>
+
+    <h1>Your todo</h1>
+
+    <!-- Add Todo -->
+    <form id="todo-form">
+        <input type="text" id="task_name" placeholder="New todo..." required />
+        <button type="submit">Add</button>
+    </form>
+
+    <ul id="todo-list"></ul>
+
+    <script>
+        const todoList = document.getElementById("todo-list");
+        const form = document.getElementById("todo-form");
+        const input = document.getElementById("task_name");
+
+        // Load todo
+        async function loadtodo() {
+            const res = await fetch("/api/todo");
+            const todo = await res.json();
+
+            todoList.innerHTML = "";
+
+            todo.forEach(todo => {
+                const li = document.createElement("li");
+                li.className = todo.completed ? "completed" : "";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = todo.completed;
+
+                checkbox.addEventListener("change", () => {
+                    updateTodo(todo._id, {
+                        task_name: todo.task_name,
+                        completed: checkbox.checked
+                    });
+                });
+
+                const span = document.createElement("span");
+                span.textContent = todo.task_name;
+
+                li.appendChild(checkbox);
+                li.appendChild(span);
+                todoList.appendChild(li);
+            });
+        }
+
+        // Create todo
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            await fetch("/api/todo", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    task_name: input.value
+                })
+            });
+
+            input.value = "";
+            loadtodo();
+        });
+
+        // Update todo
+        async function updateTodo(id, data) {
+            await fetch(`/api/todo/${id}`, {
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+        }
+
+        // Initial load
+        loadtodo();
+    </script>
+
+</body>
+</html>
