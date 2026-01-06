@@ -12,7 +12,7 @@ const itemSchema = new mongoose.Schema({
     },
     created_by: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "user"
+        ref: "User"
     }
 }, { timestamps: true });
 

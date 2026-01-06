@@ -1,5 +1,4 @@
 import User from "../models/User.js";
-import { v4 as uuidv4 } from "uuid";
 import { setUser } from "../services/auth.services.js";
 
 async function postSignUp(req, res) {
@@ -19,9 +18,8 @@ async function postLogin(req, res) {
         return res.json({"message": "Password Incorrect"});
     }
 
-    const sessionId = uuidv4(); // creation of session id with uuid
-    setUser(sessionId, user); // setting id to user in map
-    res.cookie("uid", sessionId);
+    const token = setUser(user); 
+    res.cookie("uid", token);
     return res.redirect("/todo");
 }
 

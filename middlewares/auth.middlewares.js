@@ -1,15 +1,16 @@
 import { getUser } from "../services/auth.services.js";
 
-async function restrictLogin(req, res, next) {
-    const userUid = req.cookies?.uid;
-
-    if (!userUid) {
+function restrictLogin(req, res, next) {
+    const token = req.cookies?.uid;
+    if (!token) {
         return res.redirect("/");
     }
-    const user = getUser(userUid);
+
+    const user = getUser(token);
     if (!user) {
-        return res.redirect("/signup");
+        return res.redirect("/");
     }
+
     req.user = user;
     next();
 }

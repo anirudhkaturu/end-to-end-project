@@ -1,7 +1,7 @@
 import Item from "../models/Item.js";
 
 async function getAllTodos(req, res) {
-    const todos = await Item.find({"created_by": req.user._id});
+    const todos = await Item.find({"created_by": req.user.id});
     return res.json(todos);
 }
 
@@ -22,7 +22,7 @@ async function postTodo(req, res) {
     if (!task_name || task_name === undefined) {
         return res.json({"message": "Invalid Input"});
     }
-    const result = await Item.create({task_name, "created_by": req.user._id});
+    const result = await Item.create({task_name, "created_by": req.user.id});
 
     return res.json(result);
 }
